@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pair Watch</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pair Watch">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #F4F3EF; --panel: #FFFFFF; --panel2: #F8F7F4; --ink: #1A1C20; --ink2: #555B65; --muted: #868B94; --line: #E2E0D9;
+  --a: #B3650F; --b: #2459C9; --up: #16794A; --down: #BE3A32; --warn: #A86A12; --chip: #ECEAE4;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0D0F12; --panel: #161A20; --panel2: #12161B; --ink: #E7E9EC; --ink2: #A7AEB8; --muted: #747C88; --line: #262B33;
+  --a: #D08A35; --b: #5F8FEA; --up: #3DBE78; --down: #F0695F; --warn: #E0A54A; --chip: #1F242B; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0D0F12; --panel: #161A20; --panel2: #12161B; --ink: #E7E9EC; --ink2: #A7AEB8; --muted: #747C88; --line: #262B33;
+  --a: #D08A35; --b: #5F8FEA; --up: #3DBE78; --down: #F0695F; --warn: #E0A54A; --chip: #1F242B; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 calc(32px + env(safe-area-inset-bottom, 0px)); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 10; }
+.num, td.n, dd { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 14px; }
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); display: flex; align-items: center; gap: 10px;
+  padding-block: 12px 10px; border-bottom: 1px solid var(--line); }
+header.top h1 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: .01em; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink2); background: var(--chip); border-radius: 999px; padding: 3px 9px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.pill.live .dot { background: var(--up); }
+.pill.bad .dot { background: var(--down); }
+.spacer { flex: 1; }
+button { font: inherit; color: var(--ink); background: var(--chip); border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px; cursor: pointer; }
+button.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 0; }
+h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--ink2); margin: 0 0 8px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); font-size: 12px; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 7px 6px; text-align: right; vertical-align: top; border-top: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { border-top: 0; font-size: 12px; font-weight: 500; color: var(--ink2); padding-top: 0; }
+td.lab { color: var(--ink2); white-space: normal; font-size: 13px; }
+td.lab small, .sub { display: block; color: var(--muted); font-size: 11px; line-height: 1.3; }
+td.n { font-size: 13px; }
+tr.big td.n { font-size: 16px; font-weight: 500; }
+tr.big2 td.n { font-weight: 500; }
+td.cp { color: var(--muted); font-size: 12px; }
+.who { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); }
+.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+.sw.a { background: var(--a); } .sw.b { background: var(--b); }
+.up { color: var(--up); } .down { color: var(--down); } .warn { color: var(--warn); } .mut { color: var(--muted); }
+.bar { height: 4px; background: var(--chip); border-radius: 2px; margin-top: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 2px; }
+.tag { font-family: "IBM Plex Sans", sans-serif; font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px; margin-left: 4px; vertical-align: 1px; }
+.tag.l { color: var(--up); background: color-mix(in srgb, var(--up) 14%, transparent); }
+.tag.s { color: var(--down); background: color-mix(in srgb, var(--down) 14%, transparent); }
+tr.click { cursor: pointer; }
+tr.click:hover td { background: var(--panel2); }
+tr.det td { background: var(--panel2); white-space: normal; text-align: left; padding: 8px 6px 10px; }
+.det-grid { display: grid; grid-template-columns: minmax(90px, auto) 1fr 1fr; gap: 3px 12px; font-size: 12px; }
+.det-grid .h { color: var(--ink2); font-weight: 600; }
+.det-grid .k { color: var(--muted); }
+.det-grid .v { font-family: "IBM Plex Mono", monospace; text-align: right; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--chip); border: 1px solid transparent; color: var(--ink2); cursor: pointer; }
+.chip[aria-pressed="true"] { border-color: var(--ink2); color: var(--ink); }
+.fill { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.fill:first-child { border-top: 0; }
+.fill .t { color: var(--muted); font-family: "IBM Plex Mono", monospace; font-size: 12px; }
+.fill .what { min-width: 0; }
+.fill .amt { text-align: right; font-family: "IBM Plex Mono", monospace; }
+.fill .note { grid-column: 2 / 4; color: var(--muted); font-size: 12px; }
+.empty { color: var(--muted); font-size: 13px; padding: 6px 0; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink2); margin-bottom: 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+#chart { width: 100%; height: 200px; display: block; touch-action: pan-y; }
+#tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 12px; box-shadow: 0 4px 14px rgb(0 0 0 / .12); white-space: nowrap; }
+.chartbox { position: relative; }
+form { display: grid; gap: 12px; }
+label { display: grid; gap: 4px; font-size: 13px; color: var(--ink2); }
+input { font: 14px "IBM Plex Mono", monospace; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); width: 100%; min-width: 0; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.err { color: var(--down); font-size: 13px; min-height: 1em; }
+.note-p { color: var(--ink2); font-size: 13px; max-width: 65ch; margin: 0; }
+footer { color: var(--muted); font-size: 12px; max-width: 70ch; }
+footer p { margin: 4px 0; }
+.banner { background: color-mix(in srgb, var(--warn) 12%, var(--panel)); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); color: var(--ink); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+.two { display: grid; gap: 14px; min-width: 0; }
+@media (min-width: 760px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+@media (max-width: 420px) { th, td { padding-left: 4px; padding-right: 4px; } td.n { font-size: 12.5px; } tr.big td.n { font-size: 14.5px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>Pair Watch</h1>
+  <span id="status" class="pill"><span class="dot"></span><span id="status-t">Starting</span></span>
+  <span class="spacer"></span>
+  <button id="gear" type="button" hidden>Settings</button>
+</header>
+
+<section id="setup" class="panel" hidden>
+  <h2>Two wallets, side by side</h2>
+  <p class="note-p">Type the two Hyperliquid wallet addresses. They are saved only on this device and sent only to Hyperliquid, to read their public data. Nothing else leaves this page.</p>
+  <form id="f" autocomplete="off" novalidate>
+    <div class="row2">
+      <label>Name of the trader you follow<input id="f-an" maxlength="16" placeholder="Leader"></label>
+      <label>Your name<input id="f-bn" maxlength="16" placeholder="Us"></label>
+    </div>
+    <label>Their wallet<input id="f-a" placeholder="0x…" spellcheck="false" autocapitalize="off"></label>
+    <label>Your wallet<input id="f-b" placeholder="0x…" spellcheck="false" autocapitalize="off"></label>
+    <label>Copy number: your coins per one of theirs (leave empty to skip the copy check)<input id="f-n" inputmode="decimal" placeholder="e.g. 0.01"></label>
+    <div class="err" id="f-err"></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap">
+      <button class="primary" type="submit">Save and watch</button>
+      <button type="button" id="f-cancel" hidden>Cancel</button>
+      <button type="button" id="f-forget" hidden>Forget both wallets on this device</button>
+    </div>
+  </form>
+</section>
+
+<div id="dash" class="wrap" hidden>
+  <div id="banners"></div>
+  <section class="panel">
+    <h2>Accounts <small id="since-lab"></small></h2>
+    <div class="scroll"><table id="acct"></table></div>
+  </section>
+  <section class="panel">
+    <h2>Profit since the 1st <small id="chart-lab"></small></h2>
+    <div class="legend" id="legend"></div>
+    <div class="chartbox"><svg id="chart" role="img" aria-label="Profit since the first of the month"></svg><div id="tip" hidden></div></div>
+  </section>
+  <section class="panel">
+    <h2>Positions <small>tap a row for details</small></h2>
+    <div class="scroll"><table id="pos"></table></div>
+  </section>
+  <div class="two">
+    <section class="panel">
+      <h2>Waiting orders <small>tap a coin</small></h2>
+      <div class="scroll"><table id="ord"></table></div>
+    </section>
+    <section class="panel">
+      <h2>Fills</h2>
+      <div class="chips" id="fchips"></div>
+      <div id="fills"></div>
+    </section>
+  </div>
+  <footer>
+    <p>Reads Hyperliquid's public data straight from this device: prices every second, accounts every few seconds.</p>
+    <p>The month starts on the 1st at midnight, New York time. "Closed" is the profit of trades closed since then, after fees. "All since the 1st" also counts the change in open positions (against their price at midnight on the 1st) and funding. Both count perpetuals only; spot holdings are left out. Account value counts everything.</p>
+    <p>The chart is drawn from Hyperliquid's own history, whose points are hours apart, so it can differ a little from the table. "Copy" is yours divided by theirs × the copy number: 100% is a perfect copy; "none" means you don't hold that coin. Positions show size, value, leverage ("iso" for isolated margin).</p>
+  </footer>
+</div>
+</div>
+
+<script>
+"use strict";
+const API = "https://api.hyperliquid.xyz/info", WSURL = "wss://api.hyperliquid.xyz/ws";
+const SIDE_TOKENS = ["USDT0"];             // side money: shown apart, left out of margin use
+const KEYS = ["a", "b"];
+const $ = (s) => document.querySelector(s);
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const isAddr = (s) => /^0x[0-9a-fA-F]{40}$/.test(s || "");
+const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
+
+// ---------- New York month start ----------
+function nyParts(ms) {
+  const p = {};
+  for (const x of new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hourCycle: "h23", year: "numeric", month: "2-digit",
+    day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(new Date(ms))) p[x.type] = x.value;
+  return p;
+}
+function nyOffset(ms) { const p = nyParts(ms); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000; }
+function nyMidnight(y, m0) { const g = Date.UTC(y, m0, 1); const t = g - nyOffset(g); return g - nyOffset(t); }
+function monthBounds(now) {
+  const p = nyParts(now), y = +p.year, m0 = +p.month - 1;
+  return [nyMidnight(y, m0), nyMidnight(m0 === 11 ? y + 1 : y, (m0 + 1) % 12)];
+}
+const monthName = (ms) => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short" }).format(new Date(ms));
+
+// ---------- formatting ----------
+function money(v, sign = false) {
+  if (v == null || !isFinite(v)) return "–";
+  const a = Math.abs(v), d = a >= 1000 ? 0 : 2;
+  const s = "$" + a.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  return v < 0 ? "−" + s : (sign && v > 0 ? "+" + s : s);
+}
+function pnl(v) { if (v == null || !isFinite(v)) return '<span class="mut">–</span>'; const c = v > 0.005 ? "up" : v < -0.005 ? "down" : ""; return `<span class="${c}">${money(v, true)}</span>`; }
+function qty(v) {
+  if (v == null || !isFinite(v)) return "–";
+  const a = Math.abs(v), d = a >= 1000 ? 1 : a >= 10 ? 2 : a >= 1 ? 3 : 5;
+  return (v < 0 ? "−" : "") + a.toLocaleString("en-US", { maximumFractionDigits: d });
+}
+function price(v) { if (v == null || !isFinite(v)) return "–"; const a = Math.abs(v); return v.toLocaleString("en-US", { maximumSignificantDigits: a >= 1000 ? 7 : 5 }); }
+function pct(v, d = 1) { return v == null || !isFinite(v) ? "–" : (v * 100).toFixed(d) + "%"; }
+const cname = (c) => S.spotName[c] || c;
+function when(ms) {
+  const d = new Date(ms), today = new Date().toDateString() === d.toDateString();
+  return today ? hms(ms) : d.toLocaleString([], { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+}
+function hms(ms) { return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }); }
+function dayhm(ms) { return new Date(ms).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }); }
+
+// ---------- state ----------
+let cfg = store.get("pw.cfg");
+const S = { marks: {}, pair: {}, spotName: {}, ws: null, wsOk: false, lastMsg: 0, dexes: new Set([""]), subs: new Set(), month: [0, 0],
+  open: { pos: new Set(), ord: new Set() }, fillWho: "all", errors: {}, timers: [] };
+function newAcct() { return { ch: null, chT: 0, spot: null, orders: {}, fills: [], fkeys: new Set(), sums: null, counted: new Map(), pending: [], fund: null, pf: null, series: null, anchor: null, busy: {} }; }
+const A = { a: newAcct(), b: newAcct() };
+const keyOf = (user) => KEYS.find((k) => cfg && cfg[k].addr.toLowerCase() === String(user).toLowerCase());
+
+async function post(body) {
+  const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error("Hyperliquid answered " + r.status);
+  return r.json();
+}
+function mark(coin) { const m = S.marks[coin]; if (!m) return null; const v = m.markPx ?? m.midPx; return v == null ? null : +v; }
+function tokenPx(tok) { if (tok === "USDC") return 1; const p = S.pair[tok]; return p ? mark(p) : null; }
+
+// ---------- live feed ----------
+function wsSend(o) { if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify(o)); }
+function sub(s) { const k = JSON.stringify(s); if (S.subs.has(k)) return; S.subs.add(k); wsSend({ method: "subscribe", subscription: s }); }
+function connect() {
+  if (!cfg) return;
+  if (S.ws && (S.ws.readyState === 0 || S.ws.readyState === 1)) return;
+  const ws = new WebSocket(WSURL); S.ws = ws; S.subs = new Set();
+  ws.onopen = () => {
+    S.wsOk = true; S.backoff = 1000;
+    if (typeof DecompressionStream === "function") sub({ type: "fastAssetCtxs" });
+    else for (const d of S.dexes) sub(d ? { type: "allMids", dex: d } : { type: "allMids" });
+    for (const k of KEYS) {
+      const user = cfg[k].addr;
+      sub({ type: "allDexsClearinghouseState", user }); sub({ type: "spotState", user }); sub({ type: "userFills", user });
+      for (const d of S.dexes) sub({ type: "openOrders", user, dex: d });
+    }
+    for (const k of KEYS) loadFills(k);      // anything missed while the feed was down
+  };
+  ws.onmessage = (e) => { S.lastMsg = Date.now(); let m; try { m = JSON.parse(e.data); } catch (x) { return; } route(m); };
+  ws.onclose = () => { S.wsOk = false; if (S.ws !== ws) return; S.ws = null;
+    if (document.visibilityState === "visible") setTimeout(connect, S.backoff = Math.min(30000, (S.backoff || 1000) * 2)); };
+  ws.onerror = () => {};
+}
+let decodeChain = Promise.resolve();
+async function inflate(b64) {
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const txt = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+  return JSON.parse(txt);
+}
+function route(m) {
+  const ch = m.channel, d = m.data;
+  if (ch === "fastAssetCtxs") {
+    decodeChain = decodeChain.then(() => inflate(d)).then((x) => { for (const c in x) S.marks[c] = Object.assign(S.marks[c] || {}, x[c]); }).catch(() => {});
+  } else if (ch === "allMids") {
+    for (const c in d.mids) S.marks[c] = { markPx: d.mids[c] };
+  } else if (ch === "allDexsClearinghouseState") {
+    const k = keyOf(d.user); if (!k) return;
+    A[k].ch = d.clearinghouseStates; A[k].chT = Date.now();
+    let added = false;
+    for (const [dex] of d.clearinghouseStates) if (!S.dexes.has(dex)) { S.dexes.add(dex); added = true; }
+    if (added) for (const kk of KEYS) for (const dx of S.dexes) sub({ type: "openOrders", user: cfg[kk].addr, dex: dx });
+  } else if (ch === "spotState") {
+    const k = keyOf(d.user); if (k) A[k].spot = d.spotState.balances;
+  } else if (ch === "openOrders") {
+    const k = keyOf(d.user); if (k) A[k].orders[d.dex || ""] = d.orders;
+  } else if (ch === "userFills") {
+    const k = keyOf(d.user); if (!k) return;
+    for (const f of d.fills) addFill(k, f, true);
+    saveSums(k);
+  } else if (ch === "error") {
+    S.errors.ws = String(d).slice(0, 160);
+  }
+}
+setInterval(() => wsSend({ method: "ping" }), 30000);
+
+// ---------- fills: closed profit since the 1st (kept per device, so a reload reads only what is new) ----------
+const isPerp = (coin) => !coin.startsWith("@") && !coin.includes("/");
+const fkey = (f) => f.tid + ":" + f.oid;
+function sumsKey(k) { return "pw.f2." + cfg[k].addr.toLowerCase(); }
+function loadSums(k) {
+  const s = store.get(sumsKey(k));
+  return s && s.ms === S.month[0] ? s : { ms: S.month[0], last: S.month[0], closed: 0, fee: 0, n: 0, keys: [], gap: false, fetched: false,
+    coins: {}, pT: {} };    // coins: per coin since the 1st: position then (qT), money paid for buys minus sells (flow), fees
+}
+function saveSums(k) {
+  const a = A[k], s = a.sums; if (!s) return;
+  for (const [key, t] of a.counted) if (t < s.last - 120000) a.counted.delete(key);
+  s.keys = [...a.counted].slice(-400);
+  store.set(sumsKey(k), s);
+}
+function addFill(k, f, live) {
+  const a = A[k], s = a.sums, key = fkey(f);
+  if (!a.fkeys.has(key)) {
+    a.fkeys.add(key); a.fills.push(f);
+    if (a.fills.length > 400) { a.fills.sort((x, y) => y.time - x.time); for (const g of a.fills.splice(300)) a.fkeys.delete(fkey(g)); }
+  }
+  if (live && (!s || !s.fetched || a.busy.fills)) { a.pending.push(f); return; }   // counted after the history read, in order
+  if (!s || f.time < s.ms || f.time < s.last - 120000) return;   // before the 1st, or already counted on this device
+  if (a.counted.has(key)) return;
+  a.counted.set(key, f.time);
+  if (isPerp(f.coin)) {
+    s.closed += +f.closedPnl; s.fee += +f.fee; s.n += 1;
+    const c = (s.coins[f.coin] = s.coins[f.coin] || { qT: +f.startPosition, flow: 0, fee: 0 });   // its first fill this month
+    c.flow += (f.side === "B" ? 1 : -1) * +f.sz * +f.px; c.fee += +f.fee;
+  }
+  if (f.time > s.last) s.last = f.time;
+}
+async function loadFills(k) {
+  const a = A[k]; if (a.busy.fills) return; a.busy.fills = true;
+  try {
+    if (!a.sums || a.sums.ms !== S.month[0]) { a.sums = loadSums(k); a.counted = new Map(a.sums.keys || []); }
+    const s = a.sums, fresh = !s.fetched;
+    let start = s.fetched ? s.last : S.month[0], total = 0;
+    for (let page = 0; page < 8; page++) {
+      const r = await post({ type: "userFillsByTime", user: cfg[k].addr, startTime: start, aggregateByTime: false });
+      for (const f of r) addFill(k, f, false);
+      total += r.length;
+      if (r.length < 2000) break;
+      start = r[r.length - 1].time;
+      await sleep(1500);
+    }
+    if (fresh && total >= 9900) s.gap = true;   // Hyperliquid keeps only an account's last 10,000 fills
+    s.fetched = true; saveSums(k);
+    delete S.errors["fills" + k];
+  } catch (e) { S.errors["fills" + k] = "fills not read (" + e.message + "), trying again"; setTimeout(() => loadFills(k), 20000); }
+  finally {
+    a.busy.fills = false;
+    const q = a.pending.sort((x, y) => x.time - y.time); a.pending = [];
+    for (const f of q) addFill(k, f, false);
+    saveSums(k);
+  }
+}
+
+// ---------- profit since the 1st, exact: for each coin, (position now x price now) - (position on the 1st x price then)
+// - (paid for buys - received for sells since) - fees; plus funding. Prices on the 1st: Hyperliquid's 15-minute candles.
+function sinceExact(k, posMap) {
+  const a = A[k], s = a.sums; if (!s || !s.fetched || !a.fund) return null;
+  let tot = 0; const need = [];
+  for (const c of new Set([...Object.keys(s.coins), ...posMap.keys()])) {
+    const p = posMap.get(c), qn = p ? p.q : 0, d = s.coins[c] || { qT: qn, flow: 0, fee: 0 };
+    let pT = 0;
+    if (d.qT) { pT = s.pT[c]; if (pT == null) { need.push(c); continue; } }
+    tot += qn * (p ? p.mark : 0) - d.qT * pT - d.flow - d.fee;
+  }
+  if (need.length) { loadPT(k, need); return null; }
+  return tot + a.fund.sum;
+}
+async function loadPT(k, coins) {
+  const a = A[k], s = a.sums, T = S.month[0];
+  for (const c of coins) {
+    if (a.busy["pt" + c]) continue; a.busy["pt" + c] = true;
+    try {
+      const r = await post({ type: "candleSnapshot", req: { coin: c, interval: "15m", startTime: T - 3600000, endTime: T + 900000 } });
+      const before = r.filter((x) => x.t < T);
+      if (before.length) { s.pT[c] = +before[before.length - 1].c; saveSums(k); }
+      else if (r.length) { s.pT[c] = +r[0].o; saveSums(k); }
+      else S.errors["pt" + c] = `no price for ${c} on the 1st, so "All since the 1st" can't be worked out`;
+    } catch (e) { setTimeout(() => { a.busy["pt" + c] = false; }, 30000); continue; }
+  }
+}
+
+// ---------- funding since the 1st ----------
+async function loadFunding(k) {
+  const a = A[k]; if (a.busy.fund) return; a.busy.fund = true;
+  try {
+    const key = "pw.u." + cfg[k].addr.toLowerCase();
+    let s = a.fund || store.get(key);
+    if (!s || s.ms !== S.month[0]) s = { ms: S.month[0], next: S.month[0], sum: 0 };
+    for (let page = 0; page < 12; page++) {
+      const r = await post({ type: "userFunding", user: cfg[k].addr, startTime: s.next });
+      for (const x of r) { s.sum += +x.delta.usdc; s.next = Math.max(s.next, x.time + 1); }
+      if (r.length < 500) break;
+      await sleep(1200);
+    }
+    a.fund = s; store.set(key, s);
+  } catch (e) { /* tried again in 5 min */ }
+  finally { a.busy.fund = false; }
+}
+
+// ---------- Hyperliquid's own account history (official value, profit windows) ----------
+function interp(pts, t) {
+  if (!pts.length) return null;
+  if (t <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (pts[i][0] >= t) {
+    const [t0, v0] = pts[i - 1], [t1, v1] = pts[i];
+    return t1 === t0 ? v1 : v0 + (v1 - v0) * (t - t0) / (t1 - t0);
+  }
+  return pts[pts.length - 1][1];
+}
+function stitch(pf) {          // one perp profit line: all-time, refined by the month, week and day windows
+  let out = [];
+  for (const w of ["perpAllTime", "perpMonth", "perpWeek", "perpDay"]) {
+    const pts = ((pf[w] || {}).pnlHistory || []).map(([t, v]) => [t, +v]);
+    if (!pts.length) continue;
+    if (!out.length) { out = pts; continue; }
+    const off = interp(out, pts[0][0]) - pts[0][1];
+    out = out.filter((p) => p[0] < pts[0][0]).concat(pts.map(([t, v]) => [t, v + off]));
+  }
+  return out;
+}
+async function loadPortfolio(k) {
+  const a = A[k]; if (a.busy.pf) return; a.busy.pf = true;
+  try {
+    const pf = Object.fromEntries(await post({ type: "portfolio", user: cfg[k].addr }));
+    const h = (pf.day || {}).accountValueHistory || [];
+    a.pf = pf; a.series = stitch(pf);
+    a.anchor = { V0: h.length ? +h[h.length - 1][1] : null, p0: a.series.length ? a.series[a.series.length - 1][1] : 0, upnl0: null, spot0: null };
+    delete S.errors["pf" + k];
+  } catch (e) { S.errors["pf" + k] = "account history not read (" + e.message + ")"; }
+  finally { a.busy.pf = false; }
+}
+async function loadSpotMeta() {
+  try {
+    const m = await post({ type: "spotMeta" }), tok = {};
+    for (const t of m.tokens) tok[t.index] = t.name;
+    for (const u of m.universe) {
+      const [x, y] = u.tokens; S.spotName[u.name] = tok[x] + "/" + tok[y] + " spot";
+      if (y === 0 && !(tok[x] in S.pair)) S.pair[tok[x]] = u.name;
+    }
+  } catch (e) { setTimeout(loadSpotMeta, 15000); }
+}
+
+// ---------- one account, now ----------
+function calc(k) {
+  const a = A[k]; if (!a.ch) return null;
+  const pos = []; let upnl = 0, value = 0, margin = 0;
+  for (const [dex, st] of a.ch) for (const ap of st.assetPositions) {
+    const p = ap.position, q = +p.szi; if (!q) continue;
+    const lev = p.leverage || {}, L = +lev.value || 1, entry = +p.entryPx;
+    const m = mark(p.coin) ?? (+p.positionValue / Math.abs(q));
+    const u = q * (m - entry), v = Math.abs(q) * m, iso = lev.type === "isolated";
+    const mg = iso ? +p.marginUsed + (u - +p.unrealizedPnl) : v / L;
+    upnl += u; value += v; margin += mg;
+    pos.push({ coin: p.coin, q, entry, mark: m, upnl: u, value: v, margin: mg, lev: L, type: iso ? "isolated" : "cross",
+      liq: p.liquidationPx == null ? null : +p.liquidationPx, roe: u / (Math.abs(q) * entry / L), fund: p.cumFunding ? -(+p.cumFunding.sinceOpen) : 0 });
+  }
+  let spot = 0, side = 0, free = null, spotOk = !!a.spot;
+  for (const b of a.spot || []) {
+    const t = +b.total; if (!t) continue;
+    const px = tokenPx(b.coin); if (px == null) { spotOk = false; continue; }
+    spot += t * px; if (SIDE_TOKENS.includes(b.coin)) side += t * px;
+    if (b.coin === "USDC") free = t - +b.hold;
+  }
+  const an = a.anchor; let val = null, dP = 0;
+  if (an && spotOk) {
+    if (an.upnl0 == null) { an.upnl0 = upnl; an.spot0 = spot; }
+    // Hyperliquid's own value at the last history read, moved by price changes since (read again every 30 s)
+    val = an.V0 == null ? spot + upnl : an.V0 + (upnl - an.upnl0) + (spot - an.spot0); dP = upnl - an.upnl0;
+  }
+  const trade = val == null ? null : val - side;
+  const out = { pos, upnl, value, margin, val, side, trade, free, mUse: trade > 0 ? margin / trade : null, lev: trade > 0 ? value / trade : null };
+  if (a.pf) {
+    const last = (w) => { const h = (a.pf[w] || {}).pnlHistory || []; return h.length ? +h[h.length - 1][1] + dP : null; };
+    out.d1 = last("perpDay"); out.d7 = last("perpWeek"); out.d30 = last("perpMonth");
+    if (a.series && a.series.length) {
+      out.hist = an.p0 + dP - interp(a.series, S.month[0]);
+      out.seriesSince = a.series.filter((p) => p[0] >= S.month[0]).map(([t, v]) => [t, v - interp(a.series, S.month[0])]);
+      out.seriesSince.unshift([S.month[0], 0]); out.seriesSince.push([Date.now(), out.hist]);
+    }
+  }
+  if (a.sums && a.sums.fetched) { out.closed = a.sums.closed - a.sums.fee; out.fees = a.sums.fee; out.gap = a.sums.gap; out.nFills = a.sums.n; }
+  out.since = sinceExact(k, new Map(pos.map((p) => [p.coin, p])));
+  if (a.fund) out.funding = a.fund.sum;
+  out.nOrders = Object.values(a.orders).reduce((n, o) => n + o.length, 0);
+  return out;
+}
+
+// ---------- drawing ----------
+function copyPct(ours, his) {
+  const n = cfg.n; if (!n || ours == null || his == null) return "";
+  const want = his * n; if (Math.abs(want) < 1) return '<span class="mut">–</span>';
+  const r = ours / want; const c = Math.abs(r - 1) <= 0.1 ? "" : "warn";
+  return `<span class="${c}">${Math.round(r * 100)}%</span>`;
+}
+function marginCell(u) {
+  if (u == null) return "–";
+  const c = u >= 0.85 ? "var(--down)" : u >= 0.55 ? "var(--warn)" : "var(--up)";
+  return `${pct(u)}<div class="bar"><i style="width:${Math.min(100, u * 100).toFixed(1)}%;background:${c}"></i></div>`;
+}
+function renderAccounts(X, Y) {
+  const an = esc(cfg.a.name), bn = esc(cfg.b.name), mo = monthName(S.month[0]), hasN = !!cfg.n;
+  const head = `<thead><tr><th></th><th><span class="who"><span class="sw a"></span>${an}</span></th><th><span class="who"><span class="sw b"></span>${bn}</span></th>${hasN ? '<th title="yours ÷ theirs × copy number">Copy</th>' : ""}</tr></thead>`;
+  const row = (lab, sub, fa, fb, cp, cls = "") => `<tr class="${cls}"><td class="lab">${lab}${sub ? `<small>${sub}</small>` : ""}</td><td class="n">${fa}</td><td class="n">${fb}</td>${hasN ? `<td class="n cp">${cp || ""}</td>` : ""}</tr>`;
+  const g = (o, f) => (o ? f(o) : null);
+  const rows = [
+    row("Account value", "", g(X, (o) => money(o.val)) ?? "…", g(Y, (o) => money(o.val)) ?? "…", "", "big"),
+    row("Margin use", "of the trading money", g(X, (o) => marginCell(o.mUse)) ?? "…", g(Y, (o) => marginCell(o.mUse)) ?? "…", ""),
+    row("Leverage", "all positions ÷ trading money", g(X, (o) => (o.lev == null ? "–" : o.lev.toFixed(2) + "×")) ?? "…", g(Y, (o) => (o.lev == null ? "–" : o.lev.toFixed(2) + "×")) ?? "…", ""),
+    row("Free cash", "USDC not held for trades", g(X, (o) => money(o.free)) ?? "…", g(Y, (o) => money(o.free)) ?? "…", ""),
+    row("Open positions", "profit if closed now", g(X, (o) => pnl(o.upnl)) ?? "…", g(Y, (o) => pnl(o.upnl)) ?? "…", copyPct(Y && Y.upnl, X && X.upnl)),
+    row(`Closed since ${mo} 1`, "after fees", g(X, (o) => (o.closed == null ? "…" : pnl(o.closed) + (o.gap ? ' <span class="warn" title="Hyperliquid keeps only the last 10,000 fills">*</span>' : ""))) ?? "…",
+      g(Y, (o) => (o.closed == null ? "…" : pnl(o.closed))) ?? "…", copyPct(Y && Y.closed, X && X.closed)),
+    row(`Funding since ${mo} 1`, "+ received, − paid", g(X, (o) => pnl(o.funding)) ?? "…", g(Y, (o) => pnl(o.funding)) ?? "…", copyPct(Y && Y.funding, X && X.funding)),
+    row(`All since ${mo} 1`, "trades closed and open, funding", g(X, (o) => (o.since == null ? "…" : pnl(o.since) + (o.gap ? ' <span class="warn">*</span>' : ""))) ?? "…",
+      g(Y, (o) => (o.since == null ? "…" : pnl(o.since))) ?? "…", copyPct(Y && Y.since, X && X.since), "big2"),
+    row("Last 24 h", "", g(X, (o) => pnl(o.d1)) ?? "…", g(Y, (o) => pnl(o.d1)) ?? "…", copyPct(Y && Y.d1, X && X.d1)),
+    row("Last 7 days", "", g(X, (o) => pnl(o.d7)) ?? "…", g(Y, (o) => pnl(o.d7)) ?? "…", copyPct(Y && Y.d7, X && X.d7)),
+    row("Last 30 days", "", g(X, (o) => pnl(o.d30)) ?? "…", g(Y, (o) => pnl(o.d30)) ?? "…", copyPct(Y && Y.d30, X && X.d30)),
+    row("Positions · orders", "", g(X, (o) => o.pos.length + " · " + o.nOrders) ?? "…", g(Y, (o) => o.pos.length + " · " + o.nOrders) ?? "…", ""),
+  ];
+  if ((X && X.side > 0.5) || (Y && Y.side > 0.5)) rows.splice(1, 0, row("Side money", SIDE_TOKENS.join(", ") + ", inside the value", g(X, (o) => money(o.side)) ?? "…", g(Y, (o) => money(o.side)) ?? "…", ""));
+  $("#acct").innerHTML = head + "<tbody>" + rows.join("") + "</tbody>";
+  $("#since-lab").textContent = `month from ${monthName(S.month[0])} 1, 00:00 New York`;
+}
+
+function sideTag(q) { return q > 0 ? '<span class="tag l">L</span>' : '<span class="tag s">S</span>'; }
+function posCell(p) {
+  if (!p) return '<span class="mut">–</span>';
+  return `${qty(p.q)}${sideTag(p.q)}<span class="sub">${axisMoney(p.value)} · ${p.lev}×${p.type === "isolated" ? " iso" : ""}</span>`;
+}
+function renderPositions(X, Y) {
+  const ma = new Map((X ? X.pos : []).map((p) => [p.coin, p])), mb = new Map((Y ? Y.pos : []).map((p) => [p.coin, p]));
+  const rank = (c) => (ma.has(c) ? 1e15 + ma.get(c).value : mb.get(c).value);     // theirs by size, then yours only
+  const coins = [...new Set([...ma.keys(), ...mb.keys()])].sort((c1, c2) => rank(c2) - rank(c1));
+  const hasN = !!cfg.n;
+  let h = `<thead><tr><th>Coin</th><th><span class="who"><span class="sw a"></span>${esc(cfg.a.name)}</span></th><th><span class="who"><span class="sw b"></span>${esc(cfg.b.name)}</span></th>${hasN ? "<th>Copy</th>" : ""}</tr></thead><tbody>`;
+  if (!coins.length) h += `<tr><td colspan="4" class="empty">No open positions.</td></tr>`;
+  for (const c of coins) {
+    const pa = ma.get(c), pb = mb.get(c);
+    let cp = "";
+    if (hasN) {
+      if (pa && pb && Math.sign(pa.q) === Math.sign(pb.q)) { const r = pb.q / (pa.q * cfg.n); cp = `<span class="${Math.abs(r - 1) <= 0.1 ? "" : "warn"}">${Math.round(r * 100)}%</span>`; }
+      else if (pa && pb) cp = '<span class="down">opposite</span>';
+      else cp = `<span class="mut">${pa ? "none" : "yours only"}</span>`;
+    }
+    const open = S.open.pos.has(c);
+    h += `<tr class="click" data-pos="${esc(c)}" aria-expanded="${open}"><td><b>${esc(c)}</b></td><td class="n">${posCell(pa)}</td><td class="n">${posCell(pb)}</td>${hasN ? `<td class="n cp">${cp}</td>` : ""}</tr>`;
+    if (open) {
+      const v = (p, f) => (p ? f(p) : "–");
+      const lines = [["Entry", (p) => price(p.entry)], ["Mark", (p) => price(p.mark)], ["Liquidation", (p) => (p.liq == null ? "none" : price(p.liq))],
+        ["Open profit", (p) => pnl(p.upnl)], ["Return on margin", (p) => pct(p.roe)], ["Margin", (p) => money(p.margin)], ["Funding since open", (p) => pnl(p.fund)]];
+      h += `<tr class="det"><td colspan="${hasN ? 4 : 3}"><div class="det-grid"><span></span><span class="h v">${esc(cfg.a.name)}</span><span class="h v">${esc(cfg.b.name)}</span>` +
+        lines.map(([k, f]) => `<span class="k">${k}</span><span class="v">${v(pa, f)}</span><span class="v">${v(pb, f)}</span>`).join("") + "</div></td></tr>";
+    }
+  }
+  $("#pos").innerHTML = h + "</tbody>";
+}
+
+function renderOrders() {
+  const by = {};
+  for (const k of KEYS) for (const list of Object.values(A[k].orders)) for (const o of list) {
+    const c = (by[o.coin] = by[o.coin] || { a: [], b: [] }); c[k].push(o);
+  }
+  const coins = Object.keys(by).sort((x, y) => isPerp(y) - isPerp(x) || by[y].a.length + by[y].b.length - by[x].a.length - by[x].b.length);
+  const hasN = !!cfg.n;
+  let h = `<thead><tr><th>Coin</th><th><span class="who"><span class="sw a"></span>${esc(cfg.a.name)}</span></th><th><span class="who"><span class="sw b"></span>${esc(cfg.b.name)}</span></th></tr></thead><tbody>`;
+  if (!coins.length) h += `<tr><td colspan="3" class="empty">No waiting orders.</td></tr>`;
+  for (const c of coins) {
+    const g = by[c], open = S.open.ord.has(c);
+    h += `<tr class="click" data-ord="${esc(c)}" aria-expanded="${open}"><td><b>${esc(cname(c))}</b></td><td class="n">${g.a.length}</td><td class="n">${g.b.length}</td></tr>`;
+    if (open) {
+      const lv = new Map();
+      for (const k of KEYS) for (const o of g[k]) {
+        const key = o.side + "|" + o.limitPx + (o.isTrigger ? "|T" + o.triggerPx : "");
+        const L = lv.get(key) || { side: o.side, px: +o.limitPx, trig: o.isTrigger ? +o.triggerPx : null, a: 0, b: 0 };
+        L[k] += +o.sz; lv.set(key, L);
+      }
+      const rows = [...lv.values()].sort((x, y) => y.px - x.px).map((L) => {
+        let cp = "";
+        if (hasN && L.a && L.b) { const r = L.b / (L.a * cfg.n); cp = ` <span class="${Math.abs(r - 1) <= 0.1 ? "mut" : "warn"}">${Math.round(r * 100)}%</span>`; }
+        return `<span class="k">${L.side === "B" ? '<span class="up">buy</span>' : '<span class="down">sell</span>'} ${price(L.px)}${L.trig != null ? ` <span class="mut">trigger ${price(L.trig)}</span>` : ""}</span><span class="v">${L.a ? qty(L.a) : "–"}</span><span class="v">${L.b ? qty(L.b) : "–"}${cp}</span>`;
+      });
+      h += `<tr class="det"><td colspan="3"><div class="det-grid"><span class="k">price</span><span class="h v">${esc(cfg.a.name)}</span><span class="h v">${esc(cfg.b.name)}</span>${rows.join("")}</div></td></tr>`;
+    }
+  }
+  $("#ord").innerHTML = h + "</tbody>";
+}
+
+function grouped(k) {            // what filled in one coin, one direction, at one moment makes one row
+  const m = new Map();
+  for (const f of A[k].fills) {
+    const key = f.coin + "|" + f.dir + "|" + Math.floor(f.time / 1000), g = m.get(key), sz = +f.sz;
+    if (g) { g.sz += sz; g.ntl += sz * +f.px; g.cp += +f.closedPnl; g.fee += +f.fee; g.n += 1; g.liq = g.liq || !!f.liquidation; }
+    else m.set(key, { k, time: f.time, coin: f.coin, dir: f.dir, side: f.side, sz, ntl: sz * +f.px, cp: +f.closedPnl, fee: +f.fee, n: 1, liq: !!f.liquidation });
+  }
+  return [...m.values()].map((g) => Object.assign(g, { px: g.ntl / g.sz }));
+}
+function renderFills() {
+  const chips = [["all", "Both"], ["a", cfg.a.name], ["b", cfg.b.name]];
+  $("#fchips").innerHTML = chips.map(([v, l]) => `<button type="button" class="chip" data-who="${v}" aria-pressed="${S.fillWho === v}">${esc(l)}</button>`).join("");
+  const ga = grouped("a"), gb = grouped("b");
+  const all = (S.fillWho === "all" ? ga.concat(gb) : S.fillWho === "a" ? ga : gb).sort((x, y) => y.time - x.time || (y.k === "b") - (x.k === "b"));
+  const out = all.slice(0, 60).map((f) => {
+    let note = "";
+    if (f.k === "b" && isPerp(f.coin)) {
+      let best = null;
+      for (const g of ga) if (g.coin === f.coin && g.side === f.side && Math.abs(g.time - f.time) <= 15 * 60000 && (!best || Math.abs(g.time - f.time) < Math.abs(best.time - f.time))) best = g;
+      if (best) {
+        const dt = (f.time - best.time) / 1000, dp = (f.px - best.px) / best.px, worse = f.side === "B" ? dp > 0 : dp < 0;
+        note = `${esc(cfg.a.name)}'s fill ${Math.abs(dt) < 0.5 ? "at the same moment" : Math.abs(dt).toFixed(1) + " s " + (dt > 0 ? "earlier" : "later")} · price ${Math.abs(dp) < 5e-7 ? "the same" : `<span class="${worse ? "down" : "up"}">${(dp >= 0 ? "+" : "−") + Math.abs(dp * 100).toFixed(3)}%</span>`}`;
+      } else note = `<span class="mut">no fill of ${esc(cfg.a.name)}'s in ${esc(f.coin)} within 15 min</span>`;
+    }
+    if (f.liq) note = (note ? note + " · " : "") + '<span class="down">liquidation</span>';
+    return `<div class="fill"><span class="t">${when(f.time)}</span><span class="what"><span class="sw ${f.k}"></span> <b>${esc(cname(f.coin))}</b> ${esc(f.dir)} <span class="mut num">${qty(f.sz)} @ ${price(f.px)}${f.n > 1 ? ` · ${f.n} pieces` : ""}</span></span>` +
+      `<span class="amt">${f.cp !== 0 ? pnl(f.cp - f.fee) : `<span class="mut">${money(f.ntl)}</span>`}</span>${note ? `<span class="note">${note}</span>` : ""}</div>`;
+  });
+  $("#fills").innerHTML = out.length ? out.join("") : '<div class="empty">No fills yet.</div>';
+}
+
+// chart: both lines in your dollars (theirs × copy number), one axis
+function renderChart(X, Y) {
+  const svg = $("#chart"), W = svg.clientWidth || 600, H = 200, pad = { l: 52, r: 10, t: 10, b: 22 };
+  const n = cfg.n || null;
+  const sa = X && X.seriesSince ? X.seriesSince.map(([t, v]) => [t, n ? v * n : v]) : null;
+  const sb = Y && Y.seriesSince ? Y.seriesSince : null;
+  const series = [];
+  if (sa) series.push({ k: "a", pts: sa, name: cfg.a.name + (n ? ` × ${n}` : "") });
+  if (sb && n) series.push({ k: "b", pts: sb, name: cfg.b.name });
+  $("#legend").innerHTML = series.map((s) => `<span><span class="sw ${s.k}"></span>${esc(s.name)}</span>`).join("") + (n ? "" : '<span class="mut">Add the copy number in Settings to draw yours on the same scale.</span>');
+  $("#chart-lab").textContent = (n ? "in your dollars: theirs × the copy number" : "") + " · from Hyperliquid's history";
+  if (!series.length) { svg.innerHTML = ""; return; }
+  const t0 = S.month[0], t1 = Date.now();
+  let lo = 0, hi = 0;
+  for (const s of series) for (const [, v] of s.pts) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+  const span = hi - lo; lo -= span * 0.08; hi += span * 0.08;
+  const x = (t) => pad.l + (W - pad.l - pad.r) * (t - t0) / Math.max(1, t1 - t0);
+  const y = (v) => pad.t + (H - pad.t - pad.b) * (hi - v) / (hi - lo);
+  const step = niceStep((hi - lo) / 4);
+  let g = "";
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+    g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1" ${Math.abs(v) < step / 2 ? "" : 'stroke-dasharray="2 3"'}/>` +
+      `<text x="${pad.l - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${axisMoney(v)}</text>`;
+  }
+  const days = (t1 - t0) / 86400000, dstep = days > 20 ? 7 : days > 8 ? 3 : 1;
+  for (let d = 0; d <= days; d += dstep) {
+    const t = t0 + d * 86400000;
+    g += `<text x="${x(t).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--muted)">${monthName(t0)} ${1 + d}</text>`;
+  }
+  for (const s of series) {
+    const dpath = s.pts.map(([t, v], i) => (i ? "L" : "M") + x(t).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+    const [lt, lv] = s.pts[s.pts.length - 1];
+    g += `<path d="${dpath}" fill="none" stroke="var(--${s.k})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<circle cx="${x(lt).toFixed(1)}" cy="${y(lv).toFixed(1)}" r="4" fill="var(--${s.k})" stroke="var(--panel)" stroke-width="2"/>`;
+  }
+  g += `<line id="xh" x1="0" x2="0" y1="${pad.t}" y2="${H - pad.b}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = g;
+  svg._chart = { series, x, y, t0, t1, pad, W, H };
+  if (S.hoverEv && !$("#tip").hidden) chartHover(S.hoverEv);       // keep the crosshair through the 1 s redraw
+}
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
+function axisMoney(v) { const a = Math.abs(v); if (a < 1e-9) return "$0"; const s = a >= 1e6 ? (a / 1e6).toFixed(1) + "M" : a >= 1e3 ? (a / 1e3).toFixed(a >= 1e4 ? 0 : 1) + "k" : a.toFixed(a >= 10 ? 0 : 1); return (v < 0 ? "−" : "") + "$" + s; }
+function chartHover(ev) {
+  const svg = $("#chart"), c = svg._chart, tip = $("#tip"); if (!c) return;
+  S.hoverEv = { clientX: ev.clientX };
+  const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (c.W / r.width);
+  if (px < c.pad.l || px > c.W - c.pad.r) { chartLeave(); return; }
+  const t = c.t0 + (c.t1 - c.t0) * (px - c.pad.l) / (c.W - c.pad.l - c.pad.r);
+  const xh = svg.querySelector("#xh"); xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.setAttribute("visibility", "visible");
+  tip.innerHTML = `<div class="mut">${dayhm(t)}</div>` + c.series.map((s) => `<div><span class="sw ${s.k}"></span> ${esc(s.name)}: <b class="num">${money(interp(s.pts, t), true)}</b></div>`).join("");
+  tip.hidden = false;
+  const left = Math.min(r.width - tip.offsetWidth - 4, Math.max(4, ev.clientX - r.left + 12));
+  tip.style.left = left + "px"; tip.style.top = "6px";
+}
+function chartLeave() { const svg = $("#chart"); const xh = svg.querySelector("#xh"); if (xh) xh.setAttribute("visibility", "hidden"); $("#tip").hidden = true; }
+
+function renderStatus() {
+  const el = $("#status"), t = $("#status-t"), age = (Date.now() - S.lastMsg) / 1000;
+  const live = S.wsOk && age < 10;
+  el.className = "pill " + (live ? "live" : "bad");
+  t.textContent = live ? "Live" : S.lastMsg ? `Reconnecting · last data ${age < 120 ? Math.round(age) + " s" : Math.round(age / 60) + " min"} ago` : "Connecting";
+  const b = [];
+  for (const k of KEYS) { const a = A[k]; if (a.ch && Date.now() - a.chT > 30000 && S.wsOk) b.push(`${esc(cfg[k].name)}: account data is ${Math.round((Date.now() - a.chT) / 1000)} s old.`); }
+  for (const e of Object.values(S.errors)) b.push(esc(e));
+  const X = A.a.sums;
+  if (X && X.gap) b.push(`* ${esc(cfg.a.name)} made over 10,000 fills this month and Hyperliquid keeps only an account's last 10,000, so the "since the 1st" rows miss the earliest ones. Opening this page at least once every few days keeps them complete.`);
+  $("#banners").innerHTML = b.map((x) => `<div class="banner">${x}</div>`).join("");
+}
+function render() {
+  if (!cfg || document.visibilityState !== "visible") return;
+  const now = Date.now();
+  if (now >= S.month[1]) { start(); return; }        // a new month: start again from its 1st
+  const X = calc("a"), Y = calc("b");
+  renderStatus(); renderAccounts(X, Y); renderPositions(X, Y); renderOrders(); renderFills(); renderChart(X, Y);
+}
+
+// ---------- start / settings ----------
+function start() {
+  for (const id of S.timers) clearInterval(id); S.timers = [];
+  S.month = monthBounds(Date.now());
+  for (const k of KEYS) A[k] = newAcct();
+  if (S.ws) { const w = S.ws; S.ws = null; try { w.close(); } catch (e) {} }
+  $("#setup").hidden = true; $("#dash").hidden = false; $("#gear").hidden = false;
+  loadSpotMeta(); connect();
+  (async () => { for (const k of KEYS) { await loadPortfolio(k); await loadFunding(k); } })();
+  S.timers.push(setInterval(() => { if (document.visibilityState === "visible") for (const k of KEYS) loadPortfolio(k); }, 30000));
+  S.timers.push(setInterval(() => { if (document.visibilityState === "visible") for (const k of KEYS) loadFunding(k); }, 300000));
+  render();
+}
+function showSetup(first) {
+  $("#dash").hidden = true; $("#setup").hidden = false; $("#gear").hidden = true;
+  $("#f-an").value = cfg ? cfg.a.name : ""; $("#f-bn").value = cfg ? cfg.b.name : "";
+  $("#f-a").value = cfg ? cfg.a.addr : ""; $("#f-b").value = cfg ? cfg.b.addr : ""; $("#f-n").value = cfg && cfg.n ? cfg.n : "";
+  $("#f-cancel").hidden = first; $("#f-forget").hidden = first; $("#f-forget").dataset.armed = ""; $("#f-forget").textContent = "Forget both wallets on this device";
+  $("#f-err").textContent = "";
+}
+$("#f").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const a = $("#f-a").value.trim(), b = $("#f-b").value.trim(), nRaw = $("#f-n").value.trim().replace(",", ".");
+  if (!isAddr(a) || !isAddr(b)) { $("#f-err").textContent = "Each wallet is 0x followed by 40 letters and digits."; return; }
+  if (a.toLowerCase() === b.toLowerCase()) { $("#f-err").textContent = "The two wallets are the same."; return; }
+  const n = nRaw ? +nRaw : null;
+  if (nRaw && !(n > 0)) { $("#f-err").textContent = "The copy number is a positive number, like 0.01."; return; }
+  cfg = { a: { name: $("#f-an").value.trim() || "Leader", addr: a }, b: { name: $("#f-bn").value.trim() || "Us", addr: b }, n };
+  store.set("pw.cfg", cfg); start();
+});
+$("#f-cancel").addEventListener("click", () => { if (cfg) { $("#setup").hidden = true; $("#dash").hidden = false; $("#gear").hidden = false; } });
+$("#f-forget").addEventListener("click", (e) => {
+  const btn = e.currentTarget;
+  if (!btn.dataset.armed) { btn.dataset.armed = "1"; btn.textContent = "Tap again to forget them"; return; }
+  if (cfg) for (const k of KEYS) { store.del("pw.f2." + cfg[k].addr.toLowerCase()); store.del("pw.u." + cfg[k].addr.toLowerCase()); }
+  store.del("pw.cfg"); cfg = null;
+  if (S.ws) { const w = S.ws; S.ws = null; try { w.close(); } catch (x) {} }
+  showSetup(true);
+});
+$("#gear").addEventListener("click", () => showSetup(false));
+$("#pos").addEventListener("click", (e) => { const r = e.target.closest("tr[data-pos]"); if (!r) return; const c = r.dataset.pos; S.open.pos.has(c) ? S.open.pos.delete(c) : S.open.pos.add(c); render(); });
+$("#ord").addEventListener("click", (e) => { const r = e.target.closest("tr[data-ord]"); if (!r) return; const c = r.dataset.ord; S.open.ord.has(c) ? S.open.ord.delete(c) : S.open.ord.add(c); render(); });
+$("#fchips").addEventListener("click", (e) => { const b = e.target.closest("[data-who]"); if (!b) return; S.fillWho = b.dataset.who; render(); });
+$("#chart").addEventListener("pointermove", chartHover);
+$("#chart").addEventListener("pointerdown", chartHover);
+$("#chart").addEventListener("pointerleave", chartLeave);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !cfg) return;
+  connect(); for (const k of KEYS) { loadPortfolio(k); loadFills(k); } render();
+});
+setInterval(render, 1000);
+if (cfg && isAddr(cfg.a.addr) && isAddr(cfg.b.addr)) start(); else showSetup(true);
+</script>
+</body>
+</html>
